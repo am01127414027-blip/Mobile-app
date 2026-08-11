@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة عملاء Waslat Gold / Emerald</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #0d9488;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --success-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card h4 {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .card .number {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th, td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-active { background: #d1fae5; color: #065f46; }
+        .status-warning { background: #fef3c7; color: #92400e; }
+        .status-expired { background: #fee2e2; color: #991b1b; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #64748b;
+            margin: 0 5px;
+            font-size: 1rem;
+        }
+
+        .action-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .action-btn.delete:hover {
+            color: var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h2><i class="fa-solid fa-wifi"></i> نظام إدارة عملاء Waslat</h2>
+            <span style="color: #64748b; font-size: 0.9rem;">إدارة الاشتراكات والتجديدات</span>
+        </header>
+
+        <!-- Tabs Switcher -->
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-mobile-btn" type="button">
+                <i class="fa-solid fa-mobile-screen"></i> عملاء باقات الموبايل (Emerald)
+            </button>
+            <button class="tab-btn" id="tab-air-btn" type="button">
+                <i class="fa-solid fa-router"></i> عملاء النت الهوائي
+            </button>
+        </div>
+
+        <!-- Mobile Section -->
+        <div id="mobile-section" class="tab-content active">
+            <div class="stats-cards">
+                <div class="card">
+                    <h4>إجمالي عملاء الموبايل</h4>
+                    <div class="number" id="mobile-total">0</div>
+                </div>
+                <div class="card">
+                    <h4>اشتراكات نشطة</h4>
+                    <div class="number" style="color: var(--success-color);" id="mobile-active">0</div>
+                </div>
+                <div class="card">
+                    <h4>تنتهي قريباً (3 أيام)</h4>
+                    <div class="number" style="color: var(--warning-color);" id="mobile-warning">0</div>
+                </div>
+                <div class="card">
+                    <h4>اشتراكات منتهية</h4>
+                    <div class="number" style="color: var(--danger-color);" id="mobile-expired">0</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="mobileSearch" placeholder="ابحث باسم العميل أو رقم الهاتف...">
+                </div>
+                <button class="btn" id="open-mobile-modal" type="button"><i class="fa-solid fa-plus"></i> إضافة عميل موبايل</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم العميل</th>
+                            <th>رقم الهاتف</th>
+                            <th>باقة Waslat Emerald</th>
+                            <th>تاريخ التجديد</th>
+                            <th>الحالة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mobileTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Air Net Section -->
+        <div id="air-section" class="tab-content">
+            <div class="stats-cards">
+                <div class="card">
+                    <h4>إجمالي عملاء النت الهوائي</h4>
+                    <div class="number" id="air-total">0</div>
+                </div>
+                <div class="card">
+                    <h4>اشتراكات نشطة</h4>
+                    <div class="number" style="color: var(--success-color);" id="air-active">0</div>
+                </div>
+                <div class="card">
+                    <h4>تنتهي قريباً (3 أيام)</h4>
+                    <div class="number" style="color: var(--warning-color);" id="air-warning">0</div>
+                </div>
+                <div class="card">
+                    <h4>اشتراكات منتهية</h4>
+                    <div class="number" style="color: var(--danger-color);" id="air-expired">0</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="airSearch" placeholder="ابحث باسم العميل أو رقم الهاتف...">
+                </div>
+                <button class="btn" id="open-air-modal" type="button" style="background-color: var(--secondary-color);"><i class="fa-solid fa-plus"></i> إضافة عميل نت هوائي</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم العميل</th>
+                            <th>رقم الهاتف</th>
+                            <th>باقة النت الهوائي</th>
+                            <th>تاريخ التجديد</th>
+                            <th>الحالة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="airTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form -->
+    <div class="modal" id="clientModal">
+        <div class="modal-content">
+            <h3 id="modalTitle" style="margin-bottom: 20px;">إضافة عميل جديد</h3>
+            <form id="clientForm">
+                <input type="hidden" id="clientType">
+                <input type="hidden" id="clientId">
+                <div class="form-group">
+                    <label>اسم العميل</label>
+                    <input type="text" id="clientName" required placeholder="أدخل اسم العميل">
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" id="clientPhone" required placeholder="010XXXXXXXX">
+                </div>
+                <div class="form-group" id="mobilePlanGroup">
+                    <label>باقات Waslat Emerald</label>
+                    <select id="mobilePlanSelect">
+                        <option value="Emerald 15 جيجا (260 ج)">15 جيجا - 260 ج (1000 دقيقة / 250 رسالة)</option>
+                        <option value="Emerald 20 جيجا (315 ج)">20 جيجا - 315 ج (1500 دقيقة / 250 رسالة)</option>
+                        <option value="Emerald 25 جيجا (350 ج)">25 جيجا - 350 ج (1500 دقيقة / 250 رسالة)</option>
+                        <option value="Emerald 30 جيجا (385 ج)">30 جيجا - 385 ج (1500 دقيقة / 250 رسالة)</option>
+                        <option value="Emerald 35 جيجا (420 ج)">35 جيجا - 420 ج (1500 دقيقة / 250 رسالة)</option>
+                        <option value="Emerald 40 جيجا (470 ج)">40 جيجا - 470 ج (1500 دقيقة / 250 رسالة)</option>
+                        <option value="Emerald 50 جيجا (550 ج)">50 جيجا - 550 ج (1500 دقيقة / 250 رسالة)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="airPlanGroup" style="display: none;">
+                    <label>باقات النت الهوائي</label>
+                    <select id="airPlanSelect">
+                        <option value="نت هوائي 140 جيجا (450 ج)">140 جيجا - 450 ج</option>
+                        <option value="نت هوائي 225 جيجا (550 ج)">225 جيجا - 550 ج</option>
+                        <option value="نت هوائي 400 جيجا (1100 ج)">400 جيجا - 1100 ج</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ التجديد القادم</label>
+                    <input type="date" id="expiryDate" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="closeModalBtn">إلغاء</button>
+                    <button type="submit" class="btn">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let mobileClients = JSON.parse(localStorage.getItem('waslat_mobile')) || [];
+        let airClients = JSON.parse(localStorage.getItem('waslat_air')) || [];
+
+        // Tab Switching Events
+        document.getElementById('tab-mobile-btn').addEventListener('click', function() {
+            document.getElementById('tab-mobile-btn').classList.add('active');
+            document.getElementById('tab-air-btn').classList.remove('active');
+            document.getElementById('mobile-section').classList.add('active');
+            document.getElementById('air-section').classList.remove('active');
+        });
+
+        document.getElementById('tab-air-btn').addEventListener('click', function() {
+            document.getElementById('tab-air-btn').classList.add('active');
+            document.getElementById('tab-mobile-btn').classList.remove('active');
+            document.getElementById('air-section').classList.add('active');
+            document.getElementById('mobile-section').classList.remove('active');
+        });
+
+        // Modal Open Events
+        document.getElementById('open-mobile-modal').addEventListener('click', function() {
+            openModal('mobile');
+        });
+
+        document.getElementById('open-air-modal').addEventListener('click', function() {
+            openModal('air');
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', function() {
+            closeModal();
+        });
+
+        function openModal(type, isEdit = false) {
+            const modal = document.getElementById('clientModal');
+            modal.style.display = 'flex';
+            document.getElementById('clientType').value = type;
+            
+            if (!isEdit) {
+                document.getElementById('clientForm').reset();
+                document.getElementById('clientId').value = '';
+            }
+
+            if (type === 'mobile') {
+                document.getElementById('mobilePlanGroup').style.display = 'block';
+                document.getElementById('airPlanGroup').style.display = 'none';
+                if (!isEdit) document.getElementById('modalTitle').textContent = 'إضافة عميل موبايل جديد';
+            } else {
+                document.getElementById('mobilePlanGroup').style.display = 'none';
+                document.getElementById('airPlanGroup').style.display = 'block';
+                if (!isEdit) document.getElementById('modalTitle').textContent = 'إضافة عميل نت هوائي جديد';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('clientModal').style.display = 'none';
+        }
+
+        // Form Submit
+        document.getElementById('clientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const type = document.getElementById('clientType').value;
+            const id = document.getElementById('clientId').value;
+            const planValue = type === 'mobile' ? document.getElementById('mobilePlanSelect').value : document.getElementById('airPlanSelect').value;
+
+            const clientData = {
+                name: document.getElementById('clientName').value,
+                phone: document.getElementById('clientPhone').value,
+                plan: planValue,
+                expiryDate: document.getElementById('expiryDate').value
+            };
+
+            let data = type === 'mobile' ? mobileClients : airClients;
+
+            if (id === '') {
+                data.push(clientData);
+            } else {
+                data[id] = clientData;
+            }
+
+            localStorage.setItem(type === 'mobile' ? 'waslat_mobile' : 'waslat_air', JSON.stringify(data));
+            renderClients(type);
+            closeModal();
+        });
+
+        function calculateStatus(expiryDateStr) {
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const expiryDate = new Date(expiryDateStr);
+            const diffDays = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) {
+                return { label: 'منتهي', class: 'status-expired' };
+            } else if (diffDays <= 3) {
+                return { label: `ينتهي خلال ${diffDays} يوم`, class: 'status-warning' };
+            } else {
+                return { label: 'نشط', class: 'status-active' };
+            }
+        }
+
+        function renderClients(type) {
+            const isMobile = type === 'mobile';
+            const tbody = document.getElementById(isMobile ? 'mobileTableBody' : 'airTableBody');
+            const searchInput = document.getElementById(isMobile ? 'mobileSearch' : 'airSearch');
+            const search = searchInput ? searchInput.value.toLowerCase() : '';
+            const data = isMobile ? mobileClients : airClients;
+            
+            tbody.innerHTML = '';
+
+            let total = data.length;
+            let active = 0, warning = 0, expired = 0;
+
+            data.filter(c => c.name.toLowerCase().includes(search) || c.phone.includes(search))
+                .forEach((client, index) => {
+                const status = calculateStatus(client.expiryDate);
+
+                if (status.class === 'status-active') active++;
+                else if (status.class === 'status-warning') warning++;
+                else if (status.class === 'status-expired') expired++;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${client.name}</strong></td>
+                    <td>${client.phone}</td>
+                    <td><span style="background:#e0f2fe; color:#0369a1; padding:3px 8px; border-radius:6px; font-weight:600;">${client.plan}</span></td>
+                    <td>${client.expiryDate}</td>
+                    <td><span class="status ${status.class}">${status.label}</span></td>
+                    <td>
+                        <button class="action-btn edit-btn" data-type="${type}" data-index="${index}" type="button" title="تعديل"><i class="fa-solid fa-pen"></i></button>
+                        <button class="action-btn delete delete-btn" data-type="${type}" data-index="${index}" type="button" title="ح
